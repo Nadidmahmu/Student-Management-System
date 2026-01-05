@@ -1,34 +1,14 @@
-/**
- * ============================================================================
- * Project: Secure Student Management System (Binary Implementation)
- * Author:  Modern C Developer
- * File:    main.c
- *
- * SECURITY EXPLANATION:
- * This program uses 'Binary Serialization'. Instead of writing text (ASCII),
- * we write the raw memory bytes of the struct directly to the disk.
- *
- * 1. Why it is unreadable: An integer `12345` is stored as 4 bytes (e.g., 0x39 0x30 0x00 0x00).
- *    Text editors try to interpret these bytes as characters. 0x00 is NULL,
- *    which often breaks text editors or shows up as squares/garbage.
- * 2. Why it is uneditable: If a user opens the file in Notepad and adds a space,
- *    it shifts the byte alignment. The C program expects chunks of exactly
- *    `sizeof(Student)`. One extra byte corrupts the entire read sequence.
- * ============================================================================
- */
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <conio.h> // For getch() (Windows). Use curses.h on Linux/Mac if needed.
+#include <conio.h>
 
-// --- Configuration & Macros ---
 #define DATA_FILE "students.dat"
 #define TEMP_FILE "temp.dat"
 #define CSV_EXPORT "report.csv"
 #define ADMIN_PASS "admin123"
 
-// ANSI Colors for Modern UI
+
 #define COL_RED     "\033[1;31m"
 #define COL_GREEN   "\033[1;32m"
 #define COL_YELLOW  "\033[1;33m"
@@ -36,7 +16,7 @@
 #define COL_CYAN    "\033[1;36m"
 #define COL_RESET   "\033[0m"
 
-// --- Data Structures ---
+
 typedef struct {
     int id;
     char name[50];
@@ -239,12 +219,7 @@ void updateStudent() {
             printf("Enter New GPA: ");
             scanf("%f", &s.gpa);
 
-            /**
-             * MAGIC HAPPENS HERE:
-             * 1. fread() moved the file pointer to the END of the current record.
-             * 2. We use fseek() to move the pointer BACK by the size of one Student struct.
-             * 3. fwrite() overwrites exactly those bytes.
-             */
+
             fseek(fp, -(long)sizeof(Student), SEEK_CUR);
             fwrite(&s, sizeof(Student), 1, fp);
 
@@ -414,11 +389,11 @@ void clearInputBuffer() {
 
 void pauseSystem() {
     printf("\nPress any key to continue...");
-    // Use _getch on Windows, getchar on others
     #ifdef _WIN32
         _getch();
     #else
         getchar();
-        getchar(); // Sometimes needed to catch trailing newline
+        getchar(); 
     #endif
 }
+
